@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projekt-Fedlihas</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+body{
+    background:#f4f6f9;
+    color:#333;
+    padding:20px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+h1{
+    text-align:center;
+    color:#2c3e50;
+    margin-bottom:20px;
+}
+.card{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+label{
+    display:block;
+    margin-top:10px;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+input,
+textarea,
+button{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+textarea{
+    min-height:150px;
+    resize:vertical;
+}
+button{
+    background:#3498db;
+    color:white;
+    border:none;
+    cursor:pointer;
+    margin-top:15px;
+    font-size:16px;
+}
+button:hover{
+    background:#2980b9;
+}
+#result,
+#summaryOutput{
+    margin-top:15px;
+    padding:15px;
+    background:#eef6ff;
+    border-radius:8px;
+    white-space:pre-wrap;
+}
+.reminder{
+    background:#ff4d4d;
+    color:white;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+    display:none;
+    font-weight:bold;
+    text-align:center;
+}
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#666;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="reminder" class="reminder"></div>
+<h1>📚 Projekt-Fedlihas</h1>
+<div class="card">
+<h2>Lernplan erstellen</h2>
+<label>Prüfungsdatum</label>
+<input type="datetime-local" id="examDate">
+<label>Lernstunden pro Tag</label>
+<input type="number" id="hoursPerDay" min="1" value="2">
+<label>Anzahl Kapitel/Themen</label>
+<input type="number" id="topics" min="1" value="10">
+<button onclick="createPlan()">Lernplan erstellen</button>
+<div id="result"></div>
+</div>
+<div class="card">
+<h2>Lernstoff zusammenfassen mit KI</h2>
+<label>Text eingeben</label>
+<textarea id="studyText"></textarea>
+<button onclick="summarizeText()">Zusammenfassung erstellen</button>
+<div id="summaryOutput"></div>
+</div>
+<div class="footer">
+        Projekt-Fedlihas © 2026
+</div>
+</div>
+<script>
+window.onload = function(){
+    loadData();
+    checkReminder();
+};
+function createPlan(){
+    const examDate =
+        new Date(document.getElementById("examDate").value);
+    const hours =
+        parseInt(document.getElementById("hoursPerDay").value);
+    const topics =
+        parseInt(document.getElementById("topics").value);
+    if(!examDate || isNaN(topics) || isNaN(hours)){
+        alert("Bitte alle Felder ausfüllen.");
+        return;
+    }
+    const today = new Date();
+    const daysLeft =
+        Math.ceil((examDate - today) / (1000*60*60*24));
+    if(daysLeft <= 0){
+        alert("Prüfungsdatum muss in der Zukunft liegen.");
+        return;
+    }
+    const topicsPerDay =
+        (topics / daysLeft).toFixed(2);
+    let output = "";
+    output += `Verbleibende Tage: ${daysLeft}\n`;
+    output += `Lernstunden pro Tag: ${hours}\n`;
+    output += `Kapitel pro Tag: ${topicsPerDay}\n\n`;
+    for(let i=1;i<=daysLeft;i++){
+        output += `Tag ${i}: ${topicsPerDay} Kapitel lernen\n`;
+    }
+    document.getElementById("result").innerText = output;
+    localStorage.setItem(
+        "examDate",
+        document.getElementById("examDate").value
+    );
+    checkReminder();
+}
+function summarizeText(){
+    let text =
+        document.getElementById("studyText").value;
+    if(text.trim() === ""){
+        alert("Bitte Text eingeben.");
+        return;
+    }
+    let sentences =
+        text.split(/[.!?]/);
+    let important =
+        sentences.filter(sentence =>
+            sentence.trim().length > 40
+        );
+    let summary =
+        important.slice(0,5);
+    let output = "Wichtige Stichpunkte:\n\n";
+    summary.forEach(item=>{
+        output += "• " + item.trim() + "\n";
+    });
+    document.getElementById("summaryOutput").innerText =
+        output;
+}
+function checkReminder(){
+    const storedDate =
+        localStorage.getItem("examDate");
+    if(!storedDate) return;
+    const examDate =
+        new Date(storedDate);
+    const now =
+        new Date();
+    const diffHours =
+        (examDate - now) / (1000*60*60);
+    const reminder =
+        document.getElementById("reminder");
+    if(diffHours > 0 && diffHours <= 24){
+        reminder.style.display = "block";
+        reminder.innerHTML =
+        "⚠️ Deine Prüfung findet in weniger als 24 Stunden statt!";
+    }else{
+        reminder.style.display = "none";
+    }
+}
+function loadData(){
+    const savedDate =
+        localStorage.getItem("examDate");
+    if(savedDate){
+        document.getElementById("examDate").value =
+            savedDate;
+    }
+}
+</script>
+</body>
+</html>
